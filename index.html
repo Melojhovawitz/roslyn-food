@@ -1,1 +1,61 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sweet Spot AI</title>
+
+  <link rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header>
+    <h1>🍬 Sweet Spot</h1>
+    <p>Find your favourite treats near you!</p>
+  </header>
+
+  <main>
+    <section class="search-section">
+      <h2>What candy are you craving?</h2>
+
+      <input
+        type="text"
+        id="candyInput"
+        placeholder="Enter a candy, e.g. Kinder Bueno..."
+      >
+
+      <button id="findButton">
+        Find nearby shops
+      </button>
+
+      <p id="status">Enter a candy to get started!</p>
+    </section>
+
+    <section class="map-section">
+      <h2>Nearby shops</h2>
+      <div id="map"></div>
+    </section>
+
+    <section class="results-section">
+      <h2>Shops found</h2>
+      <div id="shopList">
+        Your nearby shops will appear here.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      Map data © OpenStreetMap contributors
+    </p>
+  </footer>
+</body>
+</html>
