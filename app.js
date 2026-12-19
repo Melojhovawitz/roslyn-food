@@ -14,6 +14,26 @@ const shopList = document.getElementById("shopList");
 let storeMarkers = [];
 let userMarker = null;
 
+// Calculate distance between two coordinates in miles
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const earthRadius = 3958.8;
+
+  const toRadians = degrees => degrees * Math.PI / 180;
+
+  const dLat = toRadians(lat2 - lat1);
+  const dLon = toRadians(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRadians(lat1)) *
+    Math.cos(toRadians(lat2)) *
+    Math.sin(dLon / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return earthRadius * c;
+}
+
 findButton.addEventListener("click", () => {
   const candy = candyInput.value.trim();
 
@@ -22,13 +42,6 @@ findButton.addEventListener("click", () => {
     return;
   }
 
-  if (!navigator.geolocation) {
-    status.textContent = "Location is not supported by this browser.";
-    return;
-  }
-
-  status.textContent = "Getting your location...";
-
   navigator.geolocation.getCurrentPosition(
     position => {
       const lat = position.coords.latitude;
@@ -36,26 +49,23 @@ findButton.addEventListener("click", () => {
 
       map.setView([lat, lon], 14);
 
-      if (userMarker) {
-        map.removeLayer(userMarker);
-      }
+      if (userMarker) map.removeLayer(userMarker);
 
       userMarker = L.marker([lat, lon])
         .addTo(map)
-        .bindPopup("Your location")
-        .openPopup();
+        .bindPopup("Your location");
 
       findNearbyStores(lat, lon, candy);
     },
     () => {
       status.textContent =
-        "We couldn't access your location. Please allow location access and try again.";
+        "Please allow location access to find nearby shops.";
     }
   );
 });
 
 async function findNearbyStores(lat, lon, candy) {
-  status.textContent = `Looking for shops near you for ${candy}...`;
+  status.textContent = `Finding shops for ${candy}...`;
   shopList.textContent = "Searching...";
 
   storeMarkers.forEach(marker => map.removeLayer(marker));
@@ -83,77 +93,103 @@ async function findNearbyStores(lat, lon, candy) {
       }
     );
 
-    if (!response.ok) {
-      throw new Error("Map search failed");
-    }
+    if (!response.ok) throw new Error("Search failed");
 
     const data = await response.json();
 
     shopList.replaceChildren();
 
-    if (data.elements.length === 0) {
-      status.textContent = "No nearby shops found. Try again later.";
-      shopList.textContent = "No shops found.";
+    const shops = data.elements
+      .map(shop => {
+        const shopLat = shop.lat ?? shop.center?.lat;
+        const shopLon = shop.lon ?? shop.center?.lon;
+
+        if (shopLat == null || shopLon == null) return null;
+
+        const distance = calculateDistance(
+          lat, lon, shopLat, shopLon
+        );
+
+        return {
+          name: shop.tags?.name || "Unnamed shop",
+          type: shop.tags?.shop || "Store",
+          website: shop.tags?.website || shop.tags?.["contact:website"] || "",
+          lat: shopLat,
+          lon: shopLon,
+          distance
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.distance - b.distance);
+
+    if (shops.length === 0) {
+      status.textContent = "No nearby shops found.";
+      shopList.textContent = "Try searching again later.";
       return;
     }
 
-    let count = 0;
-
-    data.elements.forEach(shop => {
-      const shopLat = shop.lat ?? shop.center?.lat;
-      const shopLon = shop.lon ?? shop.center?.lon;
-
-      if (shopLat == null || shopLon == null) return;
-
-      const name = shop.tags?.name || "Unnamed shop";
-      const type = shop.tags?.shop || "Store";
-
-      const marker = L.marker([shopLat, shopLon]).addTo(map);
+    shops.forEach(shop => {
+      const marker = L.marker([shop.lat, shop.lon]).addTo(map);
 
       const popup = document.createElement("div");
       const heading = document.createElement("strong");
-      heading.textContent = name;
+      heading.textContent = shop.name;
 
-      const description = document.createElement("p");
-      description.textContent = `Shop type: ${type}`;
+      const distanceText = document.createElement("p");
+      distanceText.textContent =
+        `${shop.distance.toFixed(2)} miles away`;
 
-      popup.append(heading, description);
+      popup.append(heading, distanceText);
       marker.bindPopup(popup);
 
       storeMarkers.push(marker);
-      count++;
 
       const card = document.createElement("div");
       card.className = "shop-card";
 
       const title = document.createElement("h3");
-      title.textContent = name;
+      title.textContent = shop.name;
 
-      const shopType = document.createElement("p");
-      shopType.textContent = `Type: ${type}`;
+      const distance = document.createElement("p");
+      distance.textContent =
+        `${shop.distance.toFixed(2)} miles away`;
 
-      const mapLink = document.createElement("a");
-      mapLink.href =
-        `https://www.openstreetmap.org/?mlat=${shopLat}&mlon=${shopLon}#map=18/${shopLat}/${shopLon}`;
-      mapLink.textContent = "View shop on map";
-      mapLink.target = "_blank";
-      mapLink.rel = "noopener noreferrer";
+      const type = document.createElement("p");
+      type.textContent = `Shop type: ${shop.type}`;
 
-      card.append(title, shopType, mapLink);
+      const googleMaps = document.createElement("a");
+      googleMaps.href =
+        `https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lon}`;
+      googleMaps.textContent = "Open in Google Maps";
+      googleMaps.target = "_blank";
+      googleMaps.rel = "noopener noreferrer";
+
+      card.append(title, distance, type, googleMaps);
+
+      if (shop.website) {
+        const website = document.createElement("p");
+        const websiteLink = document.createElement("a");
+
+        websiteLink.href = shop.website.startsWith("http")
+          ? shop.website
+          : `https://${shop.website}`;
+
+        websiteLink.textContent = "Visit shop website";
+        websiteLink.target = "_blank";
+        websiteLink.rel = "noopener noreferrer";
+
+        website.appendChild(websiteLink);
+        card.appendChild(website);
+      }
+
       shopList.appendChild(card);
     });
 
-    status.textContent =
-      `Found ${count} possible shops near you for ${candy}!`;
-
-    if (count === 0) {
-      shopList.textContent = "No mappable shops found.";
-    }
+    status.textContent = `Found ${shops.length} possible shops!`;
 
   } catch (error) {
     console.error(error);
-    status.textContent =
-      "Couldn't load shops. Please try again in a moment.";
+    status.textContent = "Couldn't load shops. Please try again.";
     shopList.textContent = "Search failed.";
   }
 }
