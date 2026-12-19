@@ -102,3 +102,28 @@ footer {
   padding: 15px;
   font-size: 13px;
 }
+
+.shop-card {
+  padding: 16px;
+  margin: 12px 0;
+  background: #fff8fb;
+  border: 1px solid #f2cbd6;
+  border-radius: 12px;
+}
+
+.shop-card h3 {
+  margin-bottom: 8px;
+}
+
+.shop-card a {
+  display: inline-block;
+  margin: 5px 10px 5px 0;
+  color: #c53d70;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.shop-card a:hover {
+  text-decoration: underline;
+}
+
