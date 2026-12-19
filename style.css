@@ -1,0 +1,104 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #fff8f3;
+  color: #442b36;
+}
+
+header {
+  text-align: center;
+  padding: 30px 15px;
+  background: #ffb6c8;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 36px;
+}
+
+header p {
+  margin-bottom: 0;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.search-section {
+  text-align: center;
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+#candyInput {
+  width: 100%;
+  max-width: 450px;
+  padding: 13px;
+  border: 2px solid #ffc4d2;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  display: block;
+  margin: 15px auto;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #ed6791;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #d94e7a;
+}
+
+#status {
+  color: #76515f;
+}
+
+.map-section,
+.results-section {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+#map {
+  width: 100%;
+  height: 450px;
+  border-radius: 12px;
+}
+
+.shop-card {
+  padding: 15px;
+  margin: 10px 0;
+  border: 1px solid #f2cbd6;
+  border-radius: 10px;
+}
+
+.shop-card h3 {
+  margin-top: 0;
+}
+
+.shop-card a {
+  color: #c53d70;
+}
+
+footer {
+  text-align: center;
+  padding: 15px;
+  font-size: 13px;
+}
